@@ -2,20 +2,16 @@
 package ru.lovity.bot.commands;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.google.gson.stream.JsonReader;
 
 import ru.lovity.bot.core.Paths;
 import ru.lovity.bot.model.ConsoleWriter;
 import ru.lovity.bot.model.LikeManager;
 import ru.lovity.bot.model.Match;
 import ru.lovity.bot.model.ViewSession;
+import ru.lovity.bot.model.ProfileIds;
 import ru.lovity.bot.service.ProfileFinder;
 
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,6 +23,7 @@ public class ViewCommand implements Command {
                     + "profils.json";
 
     private final ProfileFinder profileFinder;
+    private final ProfileIds profileIds;
     private final Match match;
     private final LikeManager likeManager;
 
@@ -38,6 +35,7 @@ public class ViewCommand implements Command {
 
     public ViewCommand() throws IOException {
         profileFinder = new ProfileFinder(pathProfils);
+        profileIds = new ProfileIds(pathProfils);
         match = new Match();
         likeManager = new LikeManager(profileFinder);
     }
@@ -49,7 +47,8 @@ public class ViewCommand implements Command {
 
     @Override
     public boolean hasSession(String userId) {
-        return sessions.containsKey(userId)|| likeManager.hasSession(userId);
+        return sessions.containsKey(userId)
+                || likeManager.hasSession(userId);
     }
 
     @Override
@@ -64,56 +63,49 @@ public class ViewCommand implements Command {
             return;
         }
 
+        String[] allIds = profileIds.getIds();
+
         String[] ids = new String[100];
         int[] scores = new int[100];
         int count = 0;
 
-        // Читаем JSON по одной анкете
-        try (JsonReader reader = new JsonReader(
-                new InputStreamReader(
-                        new FileInputStream(pathProfils),
-                        StandardCharsets.UTF_8))) {
+        for (int i = 0; i < allIds.length; i++) {
 
-            reader.beginArray();
+            String otherId = allIds[i];
 
-            while (reader.hasNext()) {
-
-                JsonObject profile = JsonParser
-                        .parseReader(reader)
-                        .getAsJsonObject();
-
-                String otherId =
-                        profile.get("id").getAsString();
-
-                if (otherId.equals(userId)) {
-                    continue;
-                }
-
-                int score =
-                        match.ifMatch(userProfile, profile);
-                if (score == -1) {
-                    continue;
-                }
-
-                if (count == ids.length) {
-                    ids = Arrays.copyOf(ids, ids.length * 2);
-                    scores = Arrays.copyOf(
-                            scores, scores.length * 2);
-                }
-
-                ids[count] = otherId;
-                scores[count] = score;
-                count++;
+            if (otherId.equals(userId)) {
+                continue;
             }
 
-            reader.endArray();
+            JsonObject profile =
+                    profileFinder.getProfileById(otherId);
+
+            if (profile == null) {
+                continue;
+            }
+
+            int score =
+                    match.ifMatch(userProfile, profile);
+
+            if (score == -1) {
+                continue;
+            }
+
+            if (count == ids.length) {
+                ids = Arrays.copyOf(ids, ids.length * 2);
+                scores = Arrays.copyOf(
+                        scores, scores.length * 2);
+            }
+
+            ids[count] = otherId;
+            scores[count] = score;
+            count++;
         }
 
         if (count == 0) {
             print.output(userId, "Других анкет пока нет.");
             return;
         }
-
 
         quickSort(ids, scores, 0, count - 1);
 
@@ -122,7 +114,7 @@ public class ViewCommand implements Command {
 
         sessions.put(userId, session);
         results.remove(userId);
-
+        likeManager.startViewing(userId);
         print.output(userId,
                 "Просмотр анкет начат!\n"
                         + "like — понравилась анкета\n"
@@ -131,21 +123,25 @@ public class ViewCommand implements Command {
 
         showCurrentProfile(userId, print);
     }
+
     @Override
     public boolean hasIncomingSession(String userId) {
         return likeManager.hasSession(userId);
     }
+
     @Override
     public void handleAnswer(String userId, String text,
                              ConsoleWriter print) throws Exception {
 
         ViewSession session = sessions.get(userId);
+
         if (likeManager.hasSession(userId)) {
             likeManager.handleAnswer(userId, text, print);
             return;
         }
+
         if (session == null) {
-            print.output(userId, "Сначала отправь /profiles");
+            print.output(userId, "Сначала отправь /view");
             return;
         }
 
@@ -153,17 +149,18 @@ public class ViewCommand implements Command {
 
         if (answer.equals("stop")) {
             finish(userId, session, print);
-            //сообщение отправить
             return;
         }
 
         if (answer.equals("like")) {
+
             String likedId =
                     session.getIds()[session.getIndex()];
 
             session.addLike(likedId);
 
         } else if (!answer.equals("skip")) {
+
             print.output(userId,
                     "Напиши like, skip или stop.");
             return;
@@ -173,7 +170,6 @@ public class ViewCommand implements Command {
 
         if (session.getIndex() >= session.getCount()) {
             finish(userId, session, print);
-            //сообщение отправить
             return;
         }
 
@@ -211,7 +207,9 @@ public class ViewCommand implements Command {
 
         print.output(userId,
                 "Просмотр завершён!\n");
+
         likeManager.sendLikes(userId, likedIds, print);
+        likeManager.finishViewing(userId, print);
     }
 
     public String[] getResults(String userId) {
@@ -237,6 +235,7 @@ public class ViewCommand implements Command {
             }
 
             if (i <= j) {
+
                 int tempScore = scores[i];
                 scores[i] = scores[j];
                 scores[j] = tempScore;

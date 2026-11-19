@@ -1,80 +1,48 @@
 package ru.lovity.bot.model;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
 
-import java.io.*;
-import java.lang.reflect.Type;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+
+import ru.lovity.bot.database.HibernateUtil;
+import ru.lovity.bot.entity.Profile;
+
+import java.util.LinkedHashMap;
 import java.util.Map;
+
 public class JsonWriter {
-    public void save(Map<String, String> answers, String path)
-            throws IOException {
 
-        File profils = new File(path);
+    public void save(Map<String, String> answers, String path) {
 
-        Gson gson = new GsonBuilder()
-                .setPrettyPrinting()
-                .create();
+        String id = answers.get("id");
 
-        String json = gson.toJson(answers);
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException(
+                    "У анкеты отсутствует id"
+            );
+        }
 
-        try (RandomAccessFile file = new RandomAccessFile(profils, "rw")) {
+        Map<String, String> profileData =
+                new LinkedHashMap<>(answers);
 
-            if (file.length() == 0) {
-                file.write(("[\n" + json + "\n]")
-                        .getBytes(StandardCharsets.UTF_8));
-                return;
-            }
+        Profile profile = new Profile(id, profileData);
 
-            long pos = file.length() - 1;
+        try (Session session =
+                     HibernateUtil.getSessionFactory().openSession()) {
 
-            while (pos >= 0) {
-                file.seek(pos);
-                int c = file.read();
+            Transaction transaction = session.beginTransaction();
 
-                if (!Character.isWhitespace((char) c)) {
-                    break;
+            try {
+                session.merge(profile);
+                transaction.commit();
+
+            } catch (RuntimeException exception) {
+
+                if (transaction.isActive()) {
+                    transaction.rollback();
                 }
 
-                pos--;
+                throw exception;
             }
-
-            if (pos < 0) {
-                throw new IOException("JSON файл пустой или некорректный");
-            }
-
-            file.seek(pos);
-
-            if (file.read() != ']') {
-                throw new IOException("JSON должен содержать массив");
-            }
-
-            // Проверяем, есть ли уже профили
-            long previous = pos - 1;
-
-            while (previous >= 0) {
-                file.seek(previous);
-                int c = file.read();
-
-                if (!Character.isWhitespace((char) c)) {
-                    break;
-                }
-
-                previous--;
-            }
-
-            file.seek(pos);
-
-            String addition = previous >= 0 && previous != 0
-                    ? ",\n" + json + "\n]"
-                    : "\n" + json + "\n]";
-
-            file.write(addition.getBytes(StandardCharsets.UTF_8));
-            file.setLength(file.getFilePointer());
         }
     }
-
 }

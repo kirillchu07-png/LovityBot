@@ -1,43 +1,48 @@
 package ru.lovity.bot.service;
 
-import com.google.gson.JsonArray;
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import java.io.FileReader;
+import org.hibernate.Session;
+
+import ru.lovity.bot.database.HibernateUtil;
+import ru.lovity.bot.database.ProfileMigration;
+import ru.lovity.bot.entity.Profile;
 
 public class ProfileFinder {
 
     private final String pathProfils;
 
+    private final Gson gson = new Gson();
+
     public ProfileFinder(String pathProfils) {
+
         this.pathProfils = pathProfils;
+
+        ProfileMigration.importIfDatabaseEmpty(pathProfils);
     }
 
-    public JsonObject getProfileById(String userId)
-            throws Exception {
+    public JsonObject getProfileById(String userId) {
 
-        try (FileReader reader = new FileReader(pathProfils)) {
+        try (Session session =
+                     HibernateUtil.getSessionFactory().openSession()) {
 
-            JsonArray profils = JsonParser.parseReader(reader)
-                    .getAsJsonArray();
+            Profile profile =
+                    session.get(Profile.class, userId);
 
-            for (int i = 0; i < profils.size(); i++) {
-
-                JsonObject profil = profils.get(i)
-                        .getAsJsonObject();
-
-                String id = profil.get("id").getAsString();
-
-                if (id.equals(userId)) {
-                    return profil;
-                }
+            if (profile == null) {
+                return null;
             }
-        }
 
-        return null;
+            String json = gson.toJson(profile.getProfile());
+
+            return JsonParser.parseString(json)
+                    .getAsJsonObject();
+        }
     }
-    public String profilForUser(String id) throws Exception {
+
+    public String profilForUser(String id) {
 
         JsonObject profil = getProfileById(id);
 

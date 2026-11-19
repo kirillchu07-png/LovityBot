@@ -12,13 +12,14 @@ import java.util.Set;
 
 public class LikeManager {
 
-
     private final Map<String, Queue<String>> requests =
             new HashMap<>();
 
-
     private final Map<String, String> activeRequests =
             new HashMap<>();
+
+    private final Set<String> viewingUsers =
+            new HashSet<>();
 
     private final ProfileFinder profileFinder;
 
@@ -28,6 +29,20 @@ public class LikeManager {
 
     public boolean hasSession(String userId) {
         return activeRequests.containsKey(userId);
+    }
+
+    public void startViewing(String userId) {
+        viewingUsers.add(userId);
+    }
+
+    public void finishViewing(String userId,
+                              ConsoleWriter print) throws Exception {
+
+        viewingUsers.remove(userId);
+
+        if (!activeRequests.containsKey(userId)) {
+            showNextRequest(userId, print);
+        }
     }
 
     public void sendLikes(
@@ -52,7 +67,9 @@ public class LikeManager {
                 queue.add(senderId);
             }
 
-            if (!activeRequests.containsKey(likedId)) {
+            if (!activeRequests.containsKey(likedId)
+                    && !viewingUsers.contains(likedId)) {
+
                 showNextRequest(likedId, print);
             }
         }
@@ -61,6 +78,10 @@ public class LikeManager {
     private void showNextRequest(
             String userId,
             ConsoleWriter print) throws Exception {
+
+        if (viewingUsers.contains(userId)) {
+            return;
+        }
 
         Queue<String> queue = requests.get(userId);
 
@@ -104,7 +125,6 @@ public class LikeManager {
             return;
         }
 
-        // Если пользователь ответил like
         if (answer.equals("like")) {
 
             print.output(userId,
@@ -116,9 +136,7 @@ public class LikeManager {
                             + "Telegram ID: " + userId);
         }
 
-
         activeRequests.remove(userId);
-
         showNextRequest(userId, print);
     }
 }
