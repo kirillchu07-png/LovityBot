@@ -1,4 +1,6 @@
 
+import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
+import org.telegram.telegrambots.meta.api.objects.commands.BotCommand;
 import ru.lovity.bot.commands.Command;
 import ru.lovity.bot.commands.StartCommand;
 import ru.lovity.bot.commands.HelpCommand;
@@ -72,6 +74,14 @@ class Main {
                 token,
                 reader
         );
+
+        List<BotCommand> menuCommands = List.of(
+                new BotCommand("start", "🧩 Заполнение твоего профиля"),
+                new BotCommand("view", "👥 Начать просмотр анкет"),
+                new BotCommand("help", "❓ Список доступных команд")
+        );
+
+        api.execute(new SetMyCommands(menuCommands));
 
         System.out.println("Telegram-бот запущен!");
 

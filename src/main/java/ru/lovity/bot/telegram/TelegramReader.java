@@ -20,6 +20,15 @@ TelegramReader implements ConsoleReader,
     @Override
     public void consume(Update update) {
 
+        if (update.hasCallbackQuery()) {
+            var callback = update.getCallbackQuery();
+            String data = callback.getData();
+            Long chatId = callback.getMessage().getChatId();
+            String userId = "telegram:" + chatId;
+
+            messages.add(new IncomingMessage(userId, data));
+        }
+
         if (!update.hasMessage()) {
             return;
         }

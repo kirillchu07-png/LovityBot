@@ -10,6 +10,7 @@ import ru.lovity.bot.model.Match;
 import ru.lovity.bot.model.ViewSession;
 import ru.lovity.bot.model.ProfileIds;
 import ru.lovity.bot.service.ProfileFinder;
+import ru.lovity.bot.telegram.Keyboard;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -32,6 +33,8 @@ public class ViewCommand implements Command {
 
     private final Map<String, String[]> results =
             new HashMap<>();
+
+    private final Keyboard keyboard = new Keyboard();
 
     public ViewCommand() throws IOException {
         profileFinder = new ProfileFinder(pathProfils);
@@ -115,11 +118,7 @@ public class ViewCommand implements Command {
         sessions.put(userId, session);
         results.remove(userId);
         likeManager.startViewing(userId);
-        print.output(userId,
-                "Просмотр анкет начат!\n"
-                        + "like — понравилась анкета\n"
-                        + "skip — пропустить\n"
-                        + "stop — закончить просмотр");
+        print.output(userId, "Просмотр анкет начат!");
 
         showCurrentProfile(userId, print);
     }
@@ -191,10 +190,9 @@ public class ViewCommand implements Command {
         int score =
                 session.getScores()[session.getIndex()];
 
-        print.output(userId,
-                "Совпадение: " + score + "%\n"
-                        + profileText
-                        + "\n\nНапиши like, skip или stop.");
+        print.outputWithKeyboard(userId,
+                "💯 Совпадение: " + score + "%\n\n"
+                        + profileText, keyboard.createInlineKeyboard());
     }
 
     private void finish(String userId, ViewSession session,

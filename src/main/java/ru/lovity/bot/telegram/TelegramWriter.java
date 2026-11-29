@@ -1,6 +1,7 @@
 
 package ru.lovity.bot.telegram;
 
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard;
 import ru.lovity.bot.model.ConsoleWriter;
 
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -26,6 +27,24 @@ public class TelegramWriter implements ConsoleWriter {
                 chatId,
                 text
         );
+
+        api.execute(message);
+    }
+
+    @Override
+    public void outputWithKeyboard(String userId, String text, ReplyKeyboard keyboard)
+            throws Exception {
+
+        String chatId = userId.replaceFirst(
+                "^telegram:", ""
+        );
+
+        SendMessage message = new SendMessage(
+                chatId,
+                text
+        );
+
+        message.setReplyMarkup(keyboard);
 
         api.execute(message);
     }

@@ -1,4 +1,6 @@
 package ru.lovity.bot.commands;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardRemove;
+import ru.lovity.bot.telegram.Keyboard;
 import ru.lovity.bot.core.Paths;
 import ru.lovity.bot.model.*;
 import ru.lovity.bot.service.ProfileFinder;
@@ -12,9 +14,11 @@ public class StartCommand implements Command {
     private final ProfileFinder profileFinder;
     private final List<String> questions =
             new ArrayList<>();
+    private final List<String[]> answerOptions = new ArrayList<>();
 
     private final JsonWriter jsonWriter = new JsonWriter();
 
+    private final Keyboard replyKeyboard = new Keyboard();
 
     private final String pathProfils =
             Paths.PATH_RESOURCES + "profils.json";
@@ -60,6 +64,23 @@ public class StartCommand implements Command {
             } finally {
                 parser.close();
             }
+        }
+
+        String pathAnswers = Paths.PATH_RESOURCES + "answers.txt";
+        AnketaParser answerParser = new AnketaParser(pathAnswers);
+
+        try {
+            while(answerParser.hasNextLine()) {
+                String line = answerParser.nextLine();
+
+                if (line.equals("-")) {
+                    answerOptions.add(new String[0]);
+                } else {
+                    answerOptions.add(line.split(";"));
+                }
+            }
+        } finally {
+            answerParser.close();
         }
     }
 
@@ -146,16 +167,24 @@ public class StartCommand implements Command {
 
             sessions.remove(userId);
 
-            print.output(userId,
-                    "Профиль успешно сохранён!");
+            print.outputWithKeyboard(userId,
+                    "Профиль успешно сохранён!\n" +
+                            "Начни просмотр анкет - /view",
+                    new ReplyKeyboardRemove(true));
 
             return;
         }
 
-        print.output(
-                userId,
-                questions.get(session.getQuestionIndex())
-        );
+        int nextIndex = session.getQuestionIndex();
+        String nextQuestion = questions.get(nextIndex);
+        String[] options = answerOptions.get(nextIndex);
+
+        if (options.length > 0) {
+            print.outputWithKeyboard(userId, nextQuestion, replyKeyboard.createKeyboard(options));
+        } else {
+            print.outputWithKeyboard(userId, nextQuestion, new ReplyKeyboardRemove(true));
+        }
+
     }
 
 
