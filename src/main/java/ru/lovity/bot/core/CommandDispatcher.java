@@ -5,7 +5,12 @@ import ru.lovity.bot.model.IncomingMessage;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 public class CommandDispatcher {
+    private static final Logger log =
+            LoggerFactory.getLogger(CommandDispatcher.class);
+
     private final Map<String, Command> commands =
             new HashMap<>();
 
@@ -50,8 +55,10 @@ public class CommandDispatcher {
         if (commands.containsKey(text)) {
 
             Command command = commands.get(text);
-
+            log.info("Пользователь {} вызвал команду {}",
+                    userId, text);
             activeCommands.remove(userId);
+
             command.execute(userId, print);
 
             if (command.hasSession(userId)) {
@@ -59,6 +66,7 @@ public class CommandDispatcher {
             }
 
         } else if (text.startsWith("/")) {
+            log.warn("Получена неизвестная команда: {}", text);
 
             print.output(userId, "Команда не найдена");
 

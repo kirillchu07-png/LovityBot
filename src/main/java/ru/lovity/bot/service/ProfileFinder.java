@@ -20,7 +20,7 @@ public class ProfileFinder {
 
         this.pathProfils = pathProfils;
 
-        ProfileMigration.importIfDatabaseEmpty(pathProfils);
+        //ProfileMigration.importIfDatabaseEmpty(pathProfils);
     }
 
     public JsonObject getProfileById(String userId) {

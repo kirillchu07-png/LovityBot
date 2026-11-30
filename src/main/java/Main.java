@@ -5,7 +5,8 @@ import ru.lovity.bot.commands.Command;
 import ru.lovity.bot.commands.StartCommand;
 import ru.lovity.bot.commands.HelpCommand;
 import ru.lovity.bot.commands.ViewCommand;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ru.lovity.bot.core.CommandDispatcher;
 
 import ru.lovity.bot.model.ConsoleReader;
@@ -22,7 +23,8 @@ import org.telegram.telegrambots.meta.generics.TelegramClient;
 import java.util.List;
 
 class Main {
-
+    private static final Logger log =
+            LoggerFactory.getLogger(Main.class);
     public static void main(String[] args)
             throws Exception {
 
@@ -83,7 +85,7 @@ class Main {
 
         api.execute(new SetMyCommands(menuCommands));
 
-        System.out.println("Telegram-бот запущен!");
+        log.info("Telegram-бот запущен!");;
 
         while (true) {
 
@@ -96,7 +98,7 @@ class Main {
 
             } catch (Exception e) {
 
-                e.printStackTrace();
+                log.error("Ошибка при обработке сообщения", e);
             }
         }
     }

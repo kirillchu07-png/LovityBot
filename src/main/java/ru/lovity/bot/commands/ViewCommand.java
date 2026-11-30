@@ -11,13 +11,16 @@ import ru.lovity.bot.model.ViewSession;
 import ru.lovity.bot.model.ProfileIds;
 import ru.lovity.bot.service.ProfileFinder;
 import ru.lovity.bot.telegram.Keyboard;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
 public class ViewCommand implements Command {
+    private static final Logger log =
+            LoggerFactory.getLogger(ViewCommand.class);
 
     private final String pathProfils =
             Paths.PATH_RESOURCES
@@ -115,7 +118,10 @@ public class ViewCommand implements Command {
         ViewSession session =
                 new ViewSession(ids, scores, count);
 
+        log.info("Пользователь {} начал просмотр анкет", userId);
+
         sessions.put(userId, session);
+
         results.remove(userId);
         likeManager.startViewing(userId);
         print.output(userId, "Просмотр анкет начат!");
@@ -158,7 +164,15 @@ public class ViewCommand implements Command {
 
             session.addLike(likedId);
 
-        } else if (!answer.equals("skip")) {
+            log.info("Пользователь {} поставил лайк анкете {}",
+                    userId, likedId);
+        }
+        if (answer.equals("skip")) {
+            log.info("Пользователь {} пропустил анкету {}",
+                    userId,
+                    session.getIds()[session.getIndex()]);
+        }
+        else if (!answer.equals("skip")) {
 
             print.output(userId,
                     "Напиши like, skip или stop.");
@@ -184,8 +198,17 @@ public class ViewCommand implements Command {
         String id =
                 session.getIds()[session.getIndex()];
 
-        String profileText =
-                profileFinder.profilForUser(id);
+        log.info("Пользователю {} показана анкета {}",
+                userId, id);
+
+        String profileText;
+
+        try {
+            profileText = profileFinder.profilForUser(id);
+        } catch (Exception e) {
+            log.error("Не удалось получить анкету {}", id, e);
+            throw e;
+        }
 
         int score =
                 session.getScores()[session.getIndex()];
@@ -199,7 +222,8 @@ public class ViewCommand implements Command {
                         ConsoleWriter print) throws Exception {
 
         String[] likedIds = session.getLikes();
-
+        log.info("Пользователь {} завершил просмотр анкет. Лайков: {}",
+                userId, likedIds.length);
         results.put(userId, likedIds);
         sessions.remove(userId);
 

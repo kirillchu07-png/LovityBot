@@ -2,7 +2,7 @@
 package ru.lovity.bot.model;
 
 import ru.lovity.bot.service.ProfileFinder;
-
+import ru.lovity.bot.telegram.Keyboard;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,6 +22,8 @@ public class LikeManager {
             new HashSet<>();
 
     private final ProfileFinder profileFinder;
+
+    private final Keyboard keyboard = new Keyboard();
 
     public LikeManager(ProfileFinder profileFinder) {
         this.profileFinder = profileFinder;
@@ -97,13 +99,14 @@ public class LikeManager {
 
         String profile = profileFinder.profilForUser(senderId);
 
-        print.output(userId,
+        print.outputWithKeyboard(
+                userId,
                 "Тебе поставили лайк!\n\n"
                         + "Анкета пользователя:\n"
                         + profile
-                        + "\n\nНравится ли он тебе?\n"
-                        + "like — да\n"
-                        + "skip — нет");
+                        + "\n\nНравится ли он тебе?",
+                keyboard.createLikeKeyboard()
+        );
     }
 
     public void handleAnswer(

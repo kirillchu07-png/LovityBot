@@ -4,11 +4,14 @@ import ru.lovity.bot.telegram.Keyboard;
 import ru.lovity.bot.core.Paths;
 import ru.lovity.bot.model.*;
 import ru.lovity.bot.service.ProfileFinder;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.util.*;
 
 public class StartCommand implements Command {
+    private static final Logger log =
+            LoggerFactory.getLogger(StartCommand.class);
     private final Map<String, UserSession> sessions =
             new HashMap<>();
     private final ProfileFinder profileFinder;
@@ -100,6 +103,7 @@ public class StartCommand implements Command {
             print.output(userId, "Вопросы не найдены!");
             return;
         }
+        log.info("Пользователь {} начал заполнение анкеты", userId);
 
         sessions.put(userId, new UserSession());
 
@@ -124,6 +128,8 @@ public class StartCommand implements Command {
             print.output(userId, "Сначала отправь /start");
             return;
         }
+        log.info("Пользователь {} ответил на вопрос {}",
+                userId, session.getQuestionIndex() + 1);
 
         int index = session.getQuestionIndex();
 
@@ -159,13 +165,19 @@ public class StartCommand implements Command {
         session.nextQuestion();
 
         if (session.getQuestionIndex() >= questions.size()) {
+            try {
 
-            jsonWriter.save(
-                    session.getAnswers(),
-                    pathProfils
-            );
+                jsonWriter.save(
+                        session.getAnswers(),
+                        pathProfils
+                );
 
-            sessions.remove(userId);
+                sessions.remove(userId);
+            }catch (Exception e) {
+                log.error("Не удалось сохранить анкету пользователя {}", userId, e);
+                throw e;
+            }
+            log.info("Пользователь {} завершил заполнение анкеты", userId);
 
             print.outputWithKeyboard(userId,
                     "Профиль успешно сохранён!\n" +

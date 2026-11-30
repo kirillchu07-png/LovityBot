@@ -26,7 +26,22 @@ public class Keyboard {
 
         return new InlineKeyboardMarkup(List.of(actionRow ,controlRow));
     }
+    public InlineKeyboardMarkup createLikeKeyboard() {
+        InlineKeyboardButton likeButton =
+                new InlineKeyboardButton("🩷");
 
+        likeButton.setCallbackData("like");
+
+        InlineKeyboardButton skipButton =
+                new InlineKeyboardButton("👎");
+
+        skipButton.setCallbackData("skip");
+
+        InlineKeyboardRow actionRow =
+                new InlineKeyboardRow(skipButton, likeButton);
+
+        return new InlineKeyboardMarkup(List.of(actionRow));
+    }
     public ReplyKeyboardMarkup createKeyboard(String[] options) {
         List<KeyboardRow> rows = new ArrayList<>();
         KeyboardRow currentRow = new KeyboardRow();
