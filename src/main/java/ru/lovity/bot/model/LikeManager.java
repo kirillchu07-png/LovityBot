@@ -36,7 +36,7 @@ public class LikeManager {
     }
 
     public void finishViewing(String userId,
-                              ConsoleWriter print) throws Exception {
+                              Writer print) throws Exception {
 
         viewingUsers.remove(userId);
 
@@ -48,7 +48,7 @@ public class LikeManager {
     public void sendLikes(
             String senderId,
             String[] likedIds,
-            ConsoleWriter print) throws Exception {
+            Writer print) throws Exception {
 
         for (String likedId : likedIds) {
 
@@ -77,7 +77,7 @@ public class LikeManager {
 
     private void showNextRequest(
             String userId,
-            ConsoleWriter print) throws Exception {
+            Writer print) throws Exception {
 
         if (viewingUsers.contains(userId)) {
             return;
@@ -109,7 +109,7 @@ public class LikeManager {
     public void handleAnswer(
             String userId,
             String answer,
-            ConsoleWriter print) throws Exception {
+            Writer print) throws Exception {
 
         String senderId = activeRequests.get(userId);
 

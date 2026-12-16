@@ -1,5 +1,5 @@
 package ru.lovity.bot.commands;
-import ru.lovity.bot.model.ConsoleWriter;
+import ru.lovity.bot.model.Writer;
 public class HelpCommand implements Command {
     @Override
     public String getName() {
@@ -7,7 +7,7 @@ public class HelpCommand implements Command {
     }
 
     @Override
-    public void execute(String userId, ConsoleWriter print)
+    public void execute(String userId, Writer print)
             throws Exception {
 
         print.output(userId,

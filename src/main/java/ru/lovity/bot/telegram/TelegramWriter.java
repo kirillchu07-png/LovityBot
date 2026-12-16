@@ -2,12 +2,12 @@
 package ru.lovity.bot.telegram;
 
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard;
-import ru.lovity.bot.model.ConsoleWriter;
+import ru.lovity.bot.model.Writer;
 
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
-public class TelegramWriter implements ConsoleWriter {
+public class TelegramWriter implements Writer {
 
     private final TelegramClient api;
 

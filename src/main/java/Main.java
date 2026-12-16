@@ -9,7 +9,7 @@ import ru.lovity.bot.commands.ViewCommand;
 import ru.lovity.bot.core.CommandDispatcher;
 
 import ru.lovity.bot.model.ConsoleReader;
-import ru.lovity.bot.model.ConsoleWriter;
+import ru.lovity.bot.model.Writer;
 import ru.lovity.bot.model.IncomingMessage;
 
 import ru.lovity.bot.telegram.TelegramReader;
@@ -40,7 +40,7 @@ class Main {
         ConsoleReader console =
                 new TelegramReader();
 
-        ConsoleWriter print =
+        Writer print =
                 new TelegramWriter(api);
 
         StartCommand startCommand =

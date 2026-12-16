@@ -90,7 +90,7 @@ public class StartCommand implements Command {
     }
 
     @Override
-    public void execute(String userId, ConsoleWriter print)
+    public void execute(String userId, Writer print)
             throws Exception {
         if (profileFinder.getProfileById(userId) != null) {
             print.output(userId, "У вас уже есть профиль!");
@@ -116,7 +116,7 @@ public class StartCommand implements Command {
     public void handleAnswer(
             String userId,
             String answer,
-            ConsoleWriter print) throws Exception {
+            Writer print) throws Exception {
 
         UserSession session = sessions.get(userId);
 

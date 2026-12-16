@@ -4,7 +4,7 @@ package ru.lovity.bot.commands;
 import com.google.gson.JsonObject;
 
 import ru.lovity.bot.core.Paths;
-import ru.lovity.bot.model.ConsoleWriter;
+import ru.lovity.bot.model.Writer;
 import ru.lovity.bot.model.LikeManager;
 import ru.lovity.bot.model.Match;
 import ru.lovity.bot.model.ViewSession;
@@ -55,7 +55,7 @@ public class ViewCommand implements Command {
     }
 
     @Override
-    public void execute(String userId, ConsoleWriter print)
+    public void execute(String userId, Writer print)
             throws Exception {
 
         JsonObject userProfile =
@@ -130,7 +130,7 @@ public class ViewCommand implements Command {
 
     @Override
     public void handleAnswer(String userId, String text,
-                             ConsoleWriter print) throws Exception {
+                             Writer print) throws Exception {
 
         ViewSession session = sessions.get(userId);
 
@@ -176,7 +176,7 @@ public class ViewCommand implements Command {
     }
 
     private void showCurrentProfile(String userId,
-                                    ConsoleWriter print)
+                                    Writer print)
             throws Exception {
 
         ViewSession session = sessions.get(userId);
@@ -196,7 +196,7 @@ public class ViewCommand implements Command {
     }
 
     private void finish(String userId, ViewSession session,
-                        ConsoleWriter print) throws Exception {
+                        Writer print) throws Exception {
 
         String[] likedIds = session.getLikes();
 

@@ -1,7 +1,8 @@
 package ru.lovity.bot.core;
 import ru.lovity.bot.commands.Command;
-import ru.lovity.bot.model.ConsoleWriter;
+import ru.lovity.bot.model.Writer;
 import ru.lovity.bot.model.IncomingMessage;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,11 +13,11 @@ public class CommandDispatcher {
     private final Map<String, Command> activeCommands =
             new HashMap<>();
 
-    private final ConsoleWriter print;
+    private final Writer print;
 
     public CommandDispatcher(
             List<Command> commandList,
-            ConsoleWriter print) {
+            Writer print) {
 
         this.print = print;
 

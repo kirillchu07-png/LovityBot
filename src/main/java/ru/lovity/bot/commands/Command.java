@@ -1,15 +1,15 @@
 package ru.lovity.bot.commands;
-import ru.lovity.bot.model.ConsoleWriter;
+import ru.lovity.bot.model.Writer;
 
 public interface Command {
     String getName();
 
-    void execute(String userId, ConsoleWriter print)
+    void execute(String userId, Writer print)
             throws Exception;
     default boolean hasSession(String userId){
         return false;
     }
-    default void handleAnswer(String userId,String text,ConsoleWriter print)throws Exception{
+    default void handleAnswer(String userId, String text, Writer print)throws Exception{
     }
     default boolean hasIncomingSession(String userId) {
         return false;
